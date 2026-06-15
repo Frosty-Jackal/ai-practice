@@ -22,7 +22,28 @@ We adopt YOLOv8n~\cite{jocher2023yolov8} as the baseline detector and
 introduce three changes that target the failure modes observed in
 commercial pig houses: heavy mutual occlusion between adjacent pigs,
 non-rigid deformations as pigs lie down or feed, and uneven artificial
-lighting. The resulting model is denoted DACN-YOLO.
+lighting. The resulting model is denoted DACN-YOLO. Figure~\ref{fig:dacn_yolo}
+summarizes its overall architecture, in which the deformable C2f
+bottleneck (DC-C2f) and the channel-prior convolutional attention (CPCA)
+module are inserted into the backbone, and a shared lightweight head
+replaces the original YOLOv8 head.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{dacn-yolo.png}
+  \caption{Architecture of DACN-YOLO. (a)~Main structure: the backbone
+  (top) feeds a DC-C2f-augmented neck with CPCA, producing three
+  multi-scale feature maps that are decoded by the shared lightweight
+  head. (b)~DC-C2f module: the second $3{\times}3$ convolution of the
+  YOLOv8 C2f bottleneck is replaced by a deformable convolution v2
+  layer. (c)~CPCA structure: a channel branch (MLP-reweighted channel
+  prior) and a spatial branch (multi-scale depthwise refinement) share
+  the same channel prior and are multiplied with the input feature.
+  (d)~Head structure: SPHead shares the intermediate $3{\times}3$
+  convolutions across the three detection scales, and the inner
+  convolution is replaced by FLConv.}
+  \label{fig:dacn_yolo}
+\end{figure}
 
 \paragraph{Deformable C2f bottleneck.}
 The C2f bottleneck of YOLOv8 stacks two $3{\times}3$ convolutions with

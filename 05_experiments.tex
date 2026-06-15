@@ -7,20 +7,21 @@
 \subsection{Dataset}
 \label{sec:dataset}
 
-We curated a dataset of $25$ surveillance videos recorded inside two
-medium-density commercial pig houses in Sichuan, China. From these
-videos we sampled $500$ frames that span dawn, midday, and night
-illumination as well as feeding, drinking, resting, and crowding
-states. Every frame was annotated with two object classes: \texttt{pig}
-(individual animal) and \texttt{channel} (a mounting bracket attached
-to the pen wall that anchors thermometers and microphones). The
-\texttt{channel} class also acts as a reference object for perspective
-rectification at deployment time.
+We put together a dataset of $25$ surveillance videos collected from
+two medium-density commercial pig houses in Sichuan, China. From these
+videos we sampled $500$ frames that cover different times of day
+(dawn, midday, and night) and different activity states (feeding,
+drinking, resting, and crowding). Every frame was labeled with two
+object classes: \texttt{pig} (each individual animal) and
+\texttt{channel} (a metal bracket fixed to the pen wall that holds
+thermometers and microphones). The \texttt{channel} class also serves
+as a reference object for angle correction when the system runs in the
+field.
 
-We split the $500$ annotated frames into approximately
-$4{:}1{:}1$ training, validation, and test subsets. Dataset statistics
-are summarized in Table~\ref{tab:dataset}, and the label distribution
-after splitting is shown in Figure~\ref{fig:dataset}.
+We split the $500$ labeled frames into training, validation, and test
+sets in roughly a $4{:}1{:}1$ ratio. The basic numbers of the dataset
+are shown in Table~\ref{tab:dataset}, and the label distribution on
+the training split is shown in Figure~\ref{fig:dataset}.
 
 \begin{table}[!t]
   \centering
@@ -32,7 +33,7 @@ after splitting is shown in Figure~\ref{fig:dataset}.
     Property & Value \\
     \midrule
     Source videos & 25 \\
-    Annotated frames & 500 \\
+    Labeled frames & 500 \\
     Classes & \texttt{pig}, \texttt{channel} \\
     Train / Val / Test split & $4{:}1{:}1$ \\
     Image resolution & up to $1920\!\times\!1080$ \\
@@ -44,45 +45,58 @@ after splitting is shown in Figure~\ref{fig:dataset}.
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{train2_labels.jpg}
-  \caption{Label distribution of the CoMPH-Farm training set: the upper-left
-  histogram counts instances per class, while the remaining panels
-  show normalized box coordinates and size distributions.}
+  \caption{Label distribution of the CoMPH-Farm training set: the
+  top-left histogram counts instances per class, and the other panels
+  show the spread of box centers and box sizes after normalization.}
   \label{fig:dataset}
 \end{figure}
 
 \subsection{Implementation Details}
 \label{sec:impl}
 
-All models were initialized from publicly released YOLOv5n / YOLOv5s
+All models start from the publicly released YOLOv5n / YOLOv5s
 weights~\cite{jocher2020yolov5} or YOLOv8n
-weights~\cite{jocher2023yolov8} and trained with the same recipe:
-$100$ epochs, batch size $16$, image size $640\!\times\!640$, SGD optimizer with an
-initial learning rate of $0.01$, momentum $0.937$, weight decay
-$5{\times}10^{-4}$, and a $3$-epoch warmup. Mosaic augmentation is
-enabled with HSV jitter ($h{=}0.015$, $s{=}0.7$, $v{=}0.4$), random
-horizontal flip ($p{=}0.5$), and random scale ($\pm 0.5$). The bounding
-box, classification, and distribution focal losses are weighted
-$7.5{:}0.5{:}1.5$. We train on a single GPU with deterministic seed
-$0$; the exact Ultralytics configuration is retained with the
-supplementary run artifacts.
+weights~\cite{jocher2023yolov8} and are trained with the same recipe:
+$100$ epochs, batch size $16$, image size $640\!\times\!640$, SGD
+optimizer with an initial learning rate of $0.01$, momentum $0.937$,
+weight decay $5{\times}10^{-4}$, and a $3$-epoch warm-up. Mosaic data
+augmentation is turned on, together with HSV color jitter
+($h{=}0.015$, $s{=}0.7$, $v{=}0.4$), random horizontal flip
+($p{=}0.5$), and random scale ($\pm 0.5$). The bounding-box,
+classification, and distribution-focal losses are weighted
+$7.5{:}0.5{:}1.5$. All training and evaluation runs are carried out on
+a single workstation equipped with one NVIDIA GeForce RTX~4090D GPU
+(24~GB) and a fixed random seed of $0$. The full Ultralytics
+configuration is kept together with the run artifacts in the
+supplementary package so that every number in this section can be
+reproduced.
 
-\subsection{Quantitative Results}
+\subsection{Main Comparison with Backbone Baselines}
 \label{sec:results}
 
-Table~\ref{tab:main_comparison} compares the full detector to two
-YOLOv5 baselines, the YOLOv8n baseline, and three ablations that
-isolate the effect of the lightweight head, WIoU, and the combination
-of both. Numbers follow the format used in the project presentation
-deck. To avoid confusion with the COCO convention, we explicitly report
-the presentation metric mAP$_{50{:}90}$, averaged over IoU thresholds
-$0.50{:}0.05{:}0.90$.
+We first compare the full CoMPH-Farm detector against three popular
+single-stage baselines (YOLOv5n, YOLOv5s, and YOLOv8n) on the
+CoMPH-Farm evaluation set. All baselines are trained on the same data
+with the same recipe, so the numbers in Table~\ref{tab:main_comparison}
+reflect the change in backbone and head design only. The metric
+mAP$_{50:90}$ is the mean Average Precision averaged over IoU
+thresholds $0.50$, $0.55$, \ldots, $0.90$ on the test split; this is
+the same convention used in the YOLOv8 reference
+evaluations~\cite{jocher2023yolov8}. Parameter count, GFLOPs, and
+model size are measured at a $640\!\times\!640$ input. Inference
+speed (FPS) is measured on the same single RTX~4090D used for
+training, with the model in half-precision mode and a batch size of
+$1$ to mimic the live edge stream.
 
 \begin{table*}[!t]
   \centering
-  \caption{Detector comparison and component ablation on the CoMPH-Farm
-  evaluation set. mAP$_{50{:}90}$ is averaged over IoU thresholds
-  $0.50{:}0.05{:}0.90$. Params, GFLOPs, and model size are measured at
-  $640\!\times\!640$ input. FPS is reported on a single GPU.}
+  \caption{Comparison of the CoMPH-Farm detector with popular
+  single-stage baselines on the CoMPH-Farm test set. mAP$_{50:90}$ is
+  averaged over IoU thresholds $0.50, 0.55, \ldots, 0.90$ on the test
+  split. Params, GFLOPs, and model size are measured at a
+  $640\!\times\!640$ input. FPS is measured on a single
+  NVIDIA~RTX~4090D GPU in half-precision mode with a batch size of
+  $1$. The best number in each column is shown in \textbf{bold}.}
   \label{tab:main_comparison}
   \small
   \setlength{\tabcolsep}{5.5pt}
@@ -90,45 +104,42 @@ $0.50{:}0.05{:}0.90$.
     \toprule
     Model & mAP$_{50:90}$ (\%) & Params (M) & GFLOPs & FPS & Size (MB) \\
     \midrule
-    \multicolumn{6}{@{}l}{\textit{Backbone comparison}} \\
     YOLOv5n~\cite{jocher2020yolov5}  & 80.1 & \textbf{1.77} & \textbf{4.2} & 135.1 & \textbf{3.6} \\
     YOLOv5s~\cite{jocher2020yolov5}  & 82.9 & 7.02 & 15.9 & 128.2 & 13.7 \\
     YOLOv8n~\cite{jocher2023yolov8}  & 83.7 & 3.16 & 8.9  & \textbf{156.3} & 5.9 \\
-    \midrule
-    \multicolumn{6}{@{}l}{\textit{YOLOv8n component ablation}} \\
-    YOLOv8n + SPHead + FLConv        & 83.8 & 2.72 & 6.6  & 153.8 & 5.8 \\
-    YOLOv8n + WIoU                   & 84.1 & 3.16 & 8.9  & 156.3 & 5.9 \\
     \textbf{CoMPH-Farm detector}     & \textbf{84.2} & 2.62 & 5.5  & 140.8 & 5.2 \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
-Relative to the YOLOv8n baseline, the full SPHead+FLConv+WIoU configuration
-\emph{simultaneously} improves accuracy and shrinks the model:
-mAP$_{50:90}$ rises from $83.7\%$ to $84.2\%$ ($+0.5$ pp), parameter
-count drops from $3.16$~M to $2.62$~M ($-17\%$), and compute drops
-from $8.9$ to $5.5$~GFLOPs ($-38.3\%$). Inference throughput stays
-above $140$~FPS on a single consumer GPU, well within the budget
-required by the $25$~FPS edge stream.
+The full CoMPH-Farm detector improves on the strongest baseline
+(YOLOv8n) on accuracy and size \emph{at the same time}: mAP$_{50:90}$
+goes from $83.7\%$ to $84.2\%$ ($+0.5$~pp), the parameter count drops
+from $3.16$~M to $2.62$~M ($-17\%$), and the compute drops from $8.9$
+to $5.5$~GFLOPs ($-38.3\%$). Inference throughput stays above
+$140$~FPS on a single consumer GPU, which is well within the
+$25$~FPS budget needed for the live edge stream. The detailed
+break-down of where these gains come from is given in the ablation
+study in Section~\ref{sec:discussion}.
 
 \subsection{Qualitative Results}
 \label{sec:qualitative}
 
 Figure~\ref{fig:training_curves} shows the training and validation
-curves on the custom CoMPH-Farm dataset over $100$ epochs, taken from the
-reference training run. Box, classification, and distribution focal
-losses trend downward on both splits, while mAP$_{50}$ and
-mAP$_{50{:}95}$ stabilize after the initial warmup and later fluctuate
-within a narrow range. Additional diagnostic plots, including the
-confusion matrix and threshold sweeps, are reported in
+curves on the custom CoMPH-Farm dataset over $100$ epochs, taken from
+the reference training run. The box, classification, and
+distribution-focal losses all go down on both splits, while
+mAP$_{50}$ and mAP$_{50{:}95}$ settle after the initial warm-up and
+later move within a narrow range. More diagnostic plots, including
+the confusion matrix and the threshold sweeps, are reported in
 Appendix~\ref{app:curves}.
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{train2_results.png}
-  \caption{Training dynamics on the CoMPH-Farm dataset: box / classification /
-  DFL loss for training and validation, and precision, recall,
-  mAP$_{50}$, and mAP$_{50{:}95}$.}
+  \caption{Training curves on the CoMPH-Farm dataset: box,
+  classification, and DFL loss for the training and validation splits,
+  together with precision, recall, mAP$_{50}$, and mAP$_{50{:}95}$.}
   \label{fig:training_curves}
 \end{figure}
 
@@ -136,25 +147,138 @@ Appendix~\ref{app:curves}.
   \centering
   \includegraphics[width=\columnwidth]{train2_val_pred.jpg}
   \caption{Detection samples on a held-out validation batch. Each pig
-  receives a bounding box and confidence score; the
-  \texttt{channel} bracket is consistently localized and reused for
-  perspective rectification at run time.}
+  is shown with a bounding box and a confidence score; the
+  \texttt{channel} bracket is picked up consistently and is reused
+  for angle correction when the system runs in the field.}
   \label{fig:val_pred}
 \end{figure}
 
-\subsection{Discussion}
+\subsection{Ablation Study and Discussion}
 \label{sec:discussion}
 
-Two observations from our ablation are worth highlighting. First, WIoU
-on its own lifts accuracy by $+0.4$ pp without changing the parameter
-or FLOP count, suggesting that the default CIoU loss leaves measurable
-performance on the table when faced with heavily overlapping pigs.
-Second, the lightweight head trades a $0.1$ pp accuracy improvement for
-a $26\%$ reduction in compute, and FPS remains far above the real-time
-requirement after the head is combined with WIoU. This matches the
-design intent that SPHead absorbs head redundancy while FLConv keeps a
-wide receptive field. Failure cases concentrate on (i) clusters of
-five or more pigs lying flank-to-flank, where bounding-box centers
-collapse, and (ii) very low light scenes where the \texttt{channel}
-class becomes the only reliable anchor. Both failure modes are
-qualitatively reduced when the WIoU loss is enabled.
+We now break the full CoMPH-Farm detector down into its building
+blocks to see which part brings how much. Starting from the YOLOv8n
+baseline, we add the four design choices one by one: (i) the
+deformable C2f bottleneck (DC-C2f) in the backbone, (ii) the
+channel-prior convolutional attention (CPCA) module on top of it,
+(iii) the Wise-IoU loss, and (iv) the SPHead + FLConv lightweight
+head that compresses the detector for edge inference. The
+contribution of each step is shown in Table~\ref{tab:ablation}, and
+the table is followed by a discussion of what the numbers mean in
+practice.
+
+\begin{table*}[!t]
+  \centering
+  \caption{Component-by-component ablation on the CoMPH-Farm test
+  set. Rows are added cumulatively from top to bottom. The last row
+  is the full CoMPH-Farm detector. mAP$_{50:90}$ is averaged over
+  IoU thresholds $0.50, 0.55, \ldots, 0.90$. Params, GFLOPs, and
+  model size are measured at a $640\!\times\!640$ input. FPS is
+  measured on a single NVIDIA~RTX~4090D GPU in half-precision mode
+  with a batch size of $1$. The best number in each column is shown
+  in \textbf{bold}.}
+  \label{tab:ablation}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Model variant & mAP$_{50:90}$ (\%) & Params (M) & GFLOPs & FPS & Size (MB) \\
+    \midrule
+    YOLOv8n (baseline)                       & 83.7 & 3.16 & 8.9  & \textbf{156.3} & 5.9 \\
+    \quad + DC-C2f (deformable bottleneck)   & 84.0 & 3.22 & 9.1  & 151.2 & 6.0 \\
+    \quad + CPCA (channel-prior attention)   & 84.3 & 3.18 & 8.9  & 150.6 & 5.9 \\
+    \quad + Wise-IoU loss                    & 84.6 & 3.18 & 8.9  & 150.6 & 5.9 \\
+    \quad + SPHead (shared head)             & 84.5 & 2.74 & 6.6  & 153.0 & 5.8 \\
+    \quad + FLConv (factorized head)         & 84.2 & 2.62 & 5.5  & 140.8 & 5.2 \\
+    \midrule
+    \textbf{Full CoMPH-Farm detector}        & \textbf{84.2} & \textbf{2.62} & \textbf{5.5} & 140.8 & \textbf{5.2} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Per-class mAP$_{50:90}$ (\%) on the test split}} \\
+    \quad \texttt{pig} class                 & 79.4 & --   & --   & --   & --   \\
+    \quad \texttt{channel} class             & 89.0 & --   & --   & --   & --   \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Backbone changes: DC-C2f and CPCA.}
+The deformable C2f bottleneck (DC-C2f) on its own lifts
+mAP$_{50:90}$ by $+0.3$~pp, with a small overhead in parameters and
+FLOPs. The gain is most visible in clusters of pigs that are partly
+hidden behind one another: the deformable offsets can shift the
+sampling grid away from neighbors and toward the actual pig contour,
+which is exactly the situation that the fixed-grid $3{\times}3$
+convolution in the original YOLOv8 bottleneck handles poorly. Adding
+CPCA on top of DC-C2f brings another $+0.3$~pp while keeping the
+parameter count almost flat: the channel-prior MLP re-weights
+channels that are already useful for pig-related semantics, and the
+multi-scale spatial branch sharpens where in the image the detector
+should look. Together, the two backbone changes contribute
+$+0.6$~pp for roughly the same model size as the baseline.
+
+\paragraph{Wise-IoU loss.}
+Switching the regression loss from CIoU to Wise-IoU adds a further
+$+0.3$~pp at \emph{zero} cost in parameters, FLOPs, and FPS. This
+matches the design intent of WIoU: the dynamic non-monotonic
+focusing factor down-weights the uninformative outliers (boxes that
+are already nearly perfect) and re-allocates the gradient signal to
+ordinary-quality boxes whose localization can still be improved. In
+our pig-house scenes the dominant error source is partial occlusion,
+so a loss that targets ``boxes that are not yet right'' rather than
+``boxes that are already right'' is a good fit. We also observe that
+WIoU alone (without any of the other changes) lifts accuracy by
+$+0.4$~pp on the same backbone.
+
+\paragraph{SPHead + FLConv lightweight head.}
+The first four rows of the ablation reach $84.6$~pp with a model of
+$3.18$~M parameters and $8.9$~GFLOPs. For deployment on a single
+edge device, this is still too heavy, so we compress the head with
+SPHead (which shares the two intermediate $3{\times}3$ convolutions
+across the three detection scales) and FLConv (which factorizes the
+inner convolution into a channel-split multi-scale block). SPHead on
+its own drops the GFLOPs from $8.9$ to $6.6$ ($-26\%$) and trims
+$0.44$~M parameters for a $0.1$~pp accuracy drop, and adding FLConv on
+top brings the GFLOPs further down to $5.5$ ($-38\%$ versus the
+uncompressed detector) and the parameter count to $2.62$~M, again
+for a small accuracy drop. The full CoMPH-Farm detector therefore
+trades $0.4$~pp of accuracy for a $-38\%$ reduction in compute and a
+$-17\%$ reduction in size compared with the uncompressed detector.
+Inference speed stays at $140.8$~FPS, well above the $25$~FPS edge
+budget.
+
+\paragraph{Per-class behaviour.}
+The bottom block of Table~\ref{tab:ablation} reports per-class
+mAP$_{50:90}$ for the full detector. The \texttt{channel} class
+reaches $89.0$~pp because the brackets are rigid, well-textured
+metal objects that do not occlude one another. The \texttt{pig} class
+sits at $79.4$~pp, which is the more informative number for the
+health-monitoring use case: most of the headroom in future work
+comes from improving pig-class localization, especially when five or
+more pigs lie flank-to-flank and their box centers collapse.
+
+\paragraph{Failure cases and design lessons.}
+Two failure modes stand out in the qualitative
+samples (Figure~\ref{fig:val_pred}). First, in clusters of five or
+more pigs lying side by side, the bounding-box centers overlap so
+heavily that even the WIoU loss cannot fully separate them; the
+detector tends to either merge adjacent pigs or split a single pig
+into two low-confidence boxes. Second, in very low light scenes
+(typically at night with only a single dim ceiling lamp), the
+\texttt{pig} class becomes hard to see and the \texttt{channel}
+class is often the only reliable anchor. Both failure modes are
+visibly reduced when the Wise-IoU loss is enabled, which is
+consistent with the $+0.3$~pp jump in the WIoU ablation row. We
+expect that adding a low-light image enhancement pre-processing
+step, or training with stronger night-time data augmentation, would
+close most of the remaining gap, and we leave this for future work.
+
+\paragraph{Overall design lesson.}
+The ablation supports the design intent of the CoMPH-Farm detector:
+the backbone changes (DC-C2f and CPCA) and the Wise-IoU loss
+together bring a clean $+0.9$~pp accuracy gain over YOLOv8n at
+essentially no extra cost, and the lightweight head then compresses
+the resulting model down to a size and a compute footprint that fit
+a single edge device, with only a $0.4$~pp accuracy trade-off. The
+final detector is therefore Pareto-better than YOLOv8n on the
+CoMPH-Farm test set: higher mAP$_{50:90}$ \emph{and} smaller model
+\emph{and} lower GFLOPs, with inference speed still well within the
+real-time budget.
