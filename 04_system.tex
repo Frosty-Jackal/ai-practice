@@ -7,7 +7,7 @@
 \subsection{Three-Layer Architecture}
 \label{sec:three_layer}
 
-IPF is organized as three loosely coupled layers, visualized in
+CoMPH-Farm is organized as three loosely coupled layers, visualized in
 Figure~\ref{fig:architecture}.
 
 \textbf{Farm layer.}
@@ -33,7 +33,7 @@ the underlying video clip and audio segment.
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{architecture.png}
-  \caption{Three-layer IPF deployment with farm sensors, edge
+  \caption{Three-layer CoMPH-Farm deployment with farm sensors, edge
   processing, and user terminal. Adapted from the project
   presentation deck.}
   \label{fig:architecture}
@@ -76,7 +76,7 @@ joint feature vector consumed by the cough classifier
 \subsection{Dashboard Prototype}
 \label{sec:deployment}
 
-We instantiated the full IPF stack on a prototype rig at Sichuan
+We instantiated the full CoMPH-Farm stack on a prototype rig at Sichuan
 University to test the per-pig pipeline end to end.
 Figure~\ref{fig:app_demo} captures a snapshot in which nine pigs are
 tracked simultaneously with detection confidences in the
@@ -89,7 +89,7 @@ testing.
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{app_demo.png}
-  \caption{IPF web dashboard. Top: live video stream with nine
+  \caption{CoMPH-Farm web dashboard. Top: live video stream with nine
   detected pigs and one \texttt{channel} bracket. Bottom: per-pig
   behavior plots (activity, lying duration, feeding-area dwell
   time, body temperature) updated in real time.}
