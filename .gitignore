@@ -1,0 +1,28 @@
+# LaTeX temporary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# Built PDFs (uncomment if you want to ignore PDFs)
+# *.pdf
+
+# Editor backups
+*.swp
+*.swo
+*~
+._*
+
+# OS files
+.DS_Store
+Thumbs.db
