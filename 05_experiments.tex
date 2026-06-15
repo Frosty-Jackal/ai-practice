@@ -17,17 +17,17 @@ to the pen wall that anchors thermometers and microphones). The
 \texttt{channel} class also acts as a reference object for perspective
 rectification at deployment time.
 
-We split the $500$ annotated frames into training, validation, and
-test subsets at a $4{:}1{:}1$ ratio. Dataset statistics are summarized
-in Table~\ref{tab:dataset}, and the label distribution after splitting
-is shown in Figure~\ref{fig:dataset}.
+We split the $500$ annotated frames into approximately
+$4{:}1{:}1$ training, validation, and test subsets. Dataset statistics
+are summarized in Table~\ref{tab:dataset}, and the label distribution
+after splitting is shown in Figure~\ref{fig:dataset}.
 
-\begin{table}[t]
+\begin{table}[!t]
   \centering
   \caption{IPF dataset statistics.}
   \label{tab:dataset}
   \small
-  \begin{tabular}{lr}
+  \begin{tabular}{@{}lr@{}}
     \toprule
     Property & Value \\
     \midrule
@@ -41,7 +41,7 @@ is shown in Figure~\ref{fig:dataset}.
   \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{train2_labels.jpg}
   \caption{Label distribution of the IPF training set: the upper-left
@@ -53,56 +53,59 @@ is shown in Figure~\ref{fig:dataset}.
 \subsection{Implementation Details}
 \label{sec:impl}
 
-All models were trained from publicly released YOLOv5n / YOLOv5s
-weights~\cite{jocher2020yolov5} or from YOLOv8n
-weights~\cite{jocher2023yolov8} with the same recipe: $100$ epochs,
-batch size $16$, image size $640\!\times\!640$, SGD optimizer with an
+All models were initialized from publicly released YOLOv5n / YOLOv5s
+weights~\cite{jocher2020yolov5} or YOLOv8n
+weights~\cite{jocher2023yolov8} and trained with the same recipe:
+$100$ epochs, batch size $16$, image size $640\!\times\!640$, SGD optimizer with an
 initial learning rate of $0.01$, momentum $0.937$, weight decay
 $5{\times}10^{-4}$, and a $3$-epoch warmup. Mosaic augmentation is
 enabled with HSV jitter ($h{=}0.015$, $s{=}0.7$, $v{=}0.4$), random
 horizontal flip ($p{=}0.5$), and random scale ($\pm 0.5$). The bounding
 box, classification, and distribution focal losses are weighted
-$7.5{:}0.5{:}1.5$. We train on a single GPU; the exact configuration
-is exported from the Ultralytics CLI as
-\texttt{material/code/train2/args.yaml}.
+$7.5{:}0.5{:}1.5$. We train on a single GPU with deterministic seed
+$0$; the exact Ultralytics configuration is retained with the
+supplementary run artifacts.
 
 \subsection{Quantitative Results}
 \label{sec:results}
 
-Table~\ref{tab:main_comparison} compares the full IPF detector to two
+Table~\ref{tab:main_comparison} compares the full detector to two
 YOLOv5 baselines, the YOLOv8n baseline, and three ablations that
-isolate the effect of SPHead, WIoU, and the combination of both.
-Numbers follow the format used in the project presentation deck and
-are reproduced from the per-run \texttt{results.csv} files.
+isolate the effect of the lightweight head, WIoU, and the combination
+of both. Numbers follow the format used in the project presentation
+deck. To avoid confusion with the COCO convention, we explicitly report
+the presentation metric mAP$_{50{:}90}$, averaged over IoU thresholds
+$0.50{:}0.05{:}0.90$.
 
-\begin{table*}[t]
+\begin{table*}[!t]
   \centering
-  \caption{Quantitative comparison and component ablation on the IPF
-  test set. mAP is the mean average precision averaged over IoU
-  thresholds $0.5{:}0.05{:}0.95$. Params, GFLOPs, and Model size are
-  measured at $640\!\times\!640$ input. FPS is reported on a single
-  GPU. Best per column in \textbf{bold}.}
+  \caption{Detector comparison and component ablation on the IPF
+  evaluation set. mAP$_{50{:}90}$ is averaged over IoU thresholds
+  $0.50{:}0.05{:}0.90$. Params, GFLOPs, and model size are measured at
+  $640\!\times\!640$ input. FPS is reported on a single GPU.}
   \label{tab:main_comparison}
   \small
-  \setlength{\tabcolsep}{6pt}
-  \begin{tabular}{lrrrrr}
+  \setlength{\tabcolsep}{5.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
     \toprule
-    Network & mAP$_{50:95}$ (\%) & Params (M) & GFLOPs & FPS & Model (MB) \\
+    Model & mAP$_{50:90}$ (\%) & Params (M) & GFLOPs & FPS & Size (MB) \\
     \midrule
+    \multicolumn{6}{@{}l}{\textit{Backbone comparison}} \\
     YOLOv5n~\cite{jocher2020yolov5}  & 80.1 & \textbf{1.77} & \textbf{4.2} & 135.1 & \textbf{3.6} \\
     YOLOv5s~\cite{jocher2020yolov5}  & 82.9 & 7.02 & 15.9 & 128.2 & 13.7 \\
     YOLOv8n~\cite{jocher2023yolov8}  & 83.7 & 3.16 & 8.9  & \textbf{156.3} & 5.9 \\
     \midrule
-    YOLOv8n + SPHead                 & 83.8 & 2.72 & 6.6  & 153.8 & 5.8 \\
+    \multicolumn{6}{@{}l}{\textit{YOLOv8n component ablation}} \\
+    YOLOv8n + SPHead + FLConv        & 83.8 & 2.72 & 6.6  & 153.8 & 5.8 \\
     YOLOv8n + WIoU                   & 84.1 & 3.16 & 8.9  & 156.3 & 5.9 \\
-    \textbf{YOLOv8n + SPHead + WIoU} & \textbf{84.2} & 2.62 & 5.5  & 140.8 & 5.2 \\
+    \textbf{IPF detector}            & \textbf{84.2} & 2.62 & 5.5  & 140.8 & 5.2 \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
-Relative to the YOLOv8n baseline, the full SPHead+WIoU configuration
+Relative to the YOLOv8n baseline, the full SPHead+FLConv+WIoU configuration
 \emph{simultaneously} improves accuracy and shrinks the model:
-mAP$_{50:95}$ rises from $83.7\%$ to $84.2\%$ ($+0.5$ pp), parameter
+mAP$_{50:90}$ rises from $83.7\%$ to $84.2\%$ ($+0.5$ pp), parameter
 count drops from $3.16$~M to $2.62$~M ($-17\%$), and compute drops
 from $8.9$ to $5.5$~GFLOPs ($-38.3\%$). Inference throughput stays
 above $140$~FPS on a single consumer GPU, well within the budget
@@ -112,12 +115,15 @@ required by the $25$~FPS edge stream.
 \label{sec:qualitative}
 
 Figure~\ref{fig:training_curves} shows the training and validation
-loss curves on the custom IPF dataset over $100$ epochs, taken from
-\texttt{material/code/train2/}. Box, classification, and distribution
-focal losses on the validation split decrease monotonically, while
-both mAP$_{50}$ and mAP$_{50{:}95}$ converge by epoch $\sim 50$.
+curves on the custom IPF dataset over $100$ epochs, taken from the
+reference training run. Box, classification, and distribution focal
+losses trend downward on both splits, while mAP$_{50}$ and
+mAP$_{50{:}95}$ stabilize after the initial warmup and later fluctuate
+within a narrow range. Additional diagnostic plots, including the
+confusion matrix and threshold sweeps, are reported in
+Appendix~\ref{app:curves}.
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{train2_results.png}
   \caption{Training dynamics on the IPF dataset: box / classification /
@@ -126,28 +132,11 @@ both mAP$_{50}$ and mAP$_{50{:}95}$ converge by epoch $\sim 50$.
   \label{fig:training_curves}
 \end{figure}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{train2_confmat.png}
-  \caption{Confusion matrix on the IPF test set. Both \texttt{pig}
-  and \texttt{channel} classes saturate to $1.00$ accuracy with
-  background being the only confounder.}
-  \label{fig:confmat}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{train2_PR.png}
-  \caption{Precision-recall curve at the operating point used for the
-  reported mAP$_{50{:}95}$.}
-  \label{fig:pr_curve}
-\end{figure}
-
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{train2_val_pred.jpg}
   \caption{Detection samples on a held-out validation batch. Each pig
-  receives a stable identity token and confidence score; the
+  receives a bounding box and confidence score; the
   \texttt{channel} bracket is consistently localized and reused for
   perspective rectification at run time.}
   \label{fig:val_pred}
@@ -157,14 +146,13 @@ both mAP$_{50}$ and mAP$_{50{:}95}$ converge by epoch $\sim 50$.
 \label{sec:discussion}
 
 Two observations from our ablation are worth highlighting. First, WIoU
-on its own (third row of Table~\ref{tab:main_comparison}) lifts
-accuracy by $+0.4$ pp without changing the parameter or FLOP count --
-a strong indication that the default CIoU loss leaves measurable
+on its own lifts accuracy by $+0.4$ pp without changing the parameter
+or FLOP count, suggesting that the default CIoU loss leaves measurable
 performance on the table when faced with heavily overlapping pigs.
-Second, SPHead alone trades a $0.1$ pp accuracy improvement for a
-$26\%$ reduction in compute, and FPS only drops once SPHead and the
-multi-scale FLConv branches are combined; this matches the design
-intent that SPHead absorbs the head redundancy while FLConv keeps a
+Second, the lightweight head trades a $0.1$ pp accuracy improvement for
+a $26\%$ reduction in compute, and FPS remains far above the real-time
+requirement after the head is combined with WIoU. This matches the
+design intent that SPHead absorbs head redundancy while FLConv keeps a
 wide receptive field. Failure cases concentrate on (i) clusters of
 five or more pigs lying flank-to-flank, where bounding-box centers
 collapse, and (ii) very low light scenes where the \texttt{channel}

@@ -4,28 +4,28 @@
 \section{Introduction}
 \label{sec:intro}
 
-\subsection{Background and Motivation}
+\subsection{Motivation}
 \label{sec:background}
 
-Pig farming is the backbone of the Chinese livestock industry: in
-$2026$ the southwestern province of Sichuan alone reported a stock
-of $66.6$~million pigs and produced $4.9$~million tons of pork --
-about $8.45\%$ of the national output~\cite{nbs2023livestock}. Annual
-mortality in commercial herds stays in the $8{-}15\%$ band even in
-normal years, and disease outbreaks magnify the loss dramatically:
-the $2019$ African swine fever (ASF) wave alone wiped $27.5\%$ off
-the national pig inventory and $21.6\%$ off slaughter
-volume~\cite{fao2019asf}. Recognizing the strategic risk, the
+Pig farming is a backbone of the Chinese livestock industry. Recent
+livestock statistics report that Sichuan Province alone maintains
+tens of millions of pigs and contributes a substantial share of
+national pork output~\cite{nbs2023livestock}. Annual mortality in
+commercial herds remains high even in normal years, and disease
+outbreaks magnify the loss dramatically: the $2019$ African swine
+fever (ASF) wave alone wiped $27.5\%$ off the national pig inventory
+and $21.6\%$ off slaughter volume~\cite{fao2019asf}. Recognizing the
+strategic risk, the
 Sichuan Provincial Government's
 \emph{14th Five-Year Plan for the pig industry}~\cite{sichuan2023pigplan}
 explicitly mandates the deployment of smart-farming infrastructure
 that can shorten the early-warning window for major diseases.
 
-\subsection{Limitations of Existing Approaches}
+\subsection{Farm-Scale Monitoring Challenges}
 \label{sec:limitations}
 
 The dominant techniques for individual pig monitoring today fall into
-three families, each with practical shortcomings.
+three families, each with practical shortcomings in commercial pens.
 
 \textbf{Wearable or contact-based devices.}
 Ear tags, RFID transponders, and inertial collars are easy to attach
@@ -35,7 +35,7 @@ size~\cite{gao2021wearablepig}.
 
 \textbf{Single-modality vision systems.}
 Off-the-shelf detectors such as Faster~R-CNN~\cite{ren2015faster} or
-generic YOLO variants struggle once $5$ or more pigs are visible in
+generic YOLO variants often struggle when multiple pigs are visible in
 the same frame: mutual occlusion, glare from overhead lights, and the
 non-rigid posture transitions characteristic of pigs lead to identity
 swaps and missed detections.
@@ -47,41 +47,47 @@ extended cough event, for instance, is a much stronger early-warning
 signal when combined with reduced feed-area dwell time than either
 indicator alone.
 
-\subsection{Our Contributions}
+\subsection{Contributions}
 \label{sec:contributions}
 
 This paper presents IPF (\emph{Intelligent Pig Farm}), a contactless,
-multimodal monitoring platform designed and deployed at Sichuan
-University. Concretely we contribute:
+multimodal monitoring framework designed around four deployment
+requirements identified from the project proposal and prototype:
+occlusion-robust pig detection, low-cost edge inference,
+noise-tolerant symptom analysis, and interpretable health scoring.
+Concretely we contribute:
 
 \begin{enumerate}
-  \item \textbf{DACN-YOLO}, a YOLOv8-based detector that combines a
+  \item \textbf{Occlusion-robust detection.} We design
+        \textbf{DACN-YOLO}, a YOLOv8-based detector that combines a
         deformable C2f bottleneck, a channel prior convolutional
         attention block, and a Wise-IoU regression loss, tailored to
         the heavy mutual occlusion of pen-level pig scenes.
-  \item \textbf{SPHead and FLConv}, two lightweight blocks that
+  \item \textbf{Lightweight edge inference.} We introduce
+        \textbf{SPHead and FLConv}, two lightweight head blocks that
         compress the detector to $5.5$~GFLOPs and $2.62$~M parameters
-        ($-38.3\%$ and $-17\%$ over YOLOv8n) while \emph{increasing}
-        mAP$_{50:95}$ from $83.7\%$ to $84.2\%$.
-  \item An \textbf{acoustic-visual cough detection} pipeline that
-        fuses MCFF and CQT-HOG audio features with synchronized
-        visual crops of the calling pig, with classifier-level
-        feature selection.
-  \item An \textbf{AHP-based multimodal health-evaluation layer}
-        that aggregates eight behavior, sound, and physiology
+        ($-38.3\%$ and $-17.0\%$ over YOLOv8n) while \emph{increasing}
+        mAP$_{50{:}90}$ from $83.7\%$ to $84.2\%$.
+  \item \textbf{Acoustic-visual symptom analysis.} We specify a cough
+        analysis pipeline that fuses MCFF/CF acoustic descriptors,
+        CQT-HOG spectral-image features, and synchronized visual crops,
+        followed by classifier-level feature selection.
+  \item \textbf{Interpretable health scoring.} We build an
+        \textbf{AHP-based multimodal health-evaluation layer}
+        that aggregates eight behavior, acoustic, and temperature
         indicators into a single per-pig health index.
-  \item An \textbf{end-to-end three-layer system} (farm sensors,
-        edge/cloud processing, web dashboard) validated in a
-        prototype deployment, together with a curated
-        $25$-video, $500$-image dataset that will be released with
-        the paper.
+  \item \textbf{Prototype system and dataset.} We implement an
+        end-to-end three-layer system (farm sensors,
+        edge/cloud processing, web dashboard) tested on an in-house
+        prototype rig, together with a curated $25$-video,
+        $500$-frame dataset for detector evaluation.
 \end{enumerate}
 
 The rest of the paper is organized as follows.
 Section~\ref{sec:related} surveys related work on pig identification,
 behavior, and disease monitoring.
-Section~\ref{sec:method} details the four technical contributions.
-Section~\ref{sec:system} describes the deployed system architecture.
+Section~\ref{sec:method} details the four technical components.
+Section~\ref{sec:system} describes the prototype system architecture.
 Section~\ref{sec:experiments} reports quantitative and qualitative
 results.
 Section~\ref{sec:conclusion} concludes and outlines future work.

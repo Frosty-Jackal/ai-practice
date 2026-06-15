@@ -1,25 +1,26 @@
 \begin{abstract}
-Intensive pig farming faces a chronic gap between the resolution at
-which welfare-relevant signals occur -- per-pig, per-second -- and
-the resolution at which they are typically monitored, namely
-herd-level daily checks. Contact devices such as ear tags and RFID
-collars are lossy, costly, and stressful to the animal, while
-existing vision-only solutions struggle once five or more pigs are
-visible in the same frame. We present \textbf{IPF}, an
-\emph{Intelligent Pig Farm} platform that addresses this gap with a
-contactless, multimodal monitoring pipeline. At its core sits
-\emph{DACN-YOLO}, a YOLOv8-based detector enhanced with a deformable
-C2f bottleneck, a channel prior convolutional attention block, and
-a Wise-IoU regression loss tailored to heavy occlusion. Two
-lightweight blocks, SPHead and FLConv, compress the detector to
-$2.62$~M parameters and $5.5$~GFLOPs ($-17\%$ and $-38.3\%$
-relative to YOLOv8n) while \emph{improving} mAP$_{50{:}95}$ from
-$83.7\%$ to $84.2\%$ and sustaining over $140$~FPS on a single
-consumer GPU. The detector feeds an acoustic-visual cough detection
-pipeline and an analytic-hierarchy-process layer that aggregates
-eight behavior, sound, and physiological indicators into a per-pig
-health index. The full system is built as a three-layer farm /
-edge / web architecture and validated in a prototype deployment.
-We also release the curated
-$25$-video, $500$-image dataset used in the experiments.
+Intensive pig farming exposes a persistent monitoring gap: welfare-
+and disease-relevant events occur at per-pig, per-second resolution,
+whereas routine inspection is often performed as herd-level manual
+checks. Contact devices such as ear tags and RFID collars are costly,
+loss-prone, and potentially stressful to the animal, while vision-only
+systems degrade under mutual occlusion, low light, and non-rigid
+posture changes. We present \textbf{IPF}, a contactless multimodal
+framework for pig-health monitoring in complex farm environments. IPF
+is organized around four requirements derived from farm deployment:
+robust detection under occlusion, lightweight edge inference,
+acoustic-visual symptom analysis, and interpretable health scoring.
+Its core detector, \emph{DACN-YOLO}, builds on YOLOv8 with a
+deformable C2f bottleneck, channel-prior convolutional attention, and
+a Wise-IoU regression loss for crowded pen scenes. A lightweight
+detection head using SPHead and FLConv reduces the final model to
+$2.62$~M parameters and $5.5$~GFLOPs ($-17.0\%$ and $-38.3\%$
+relative to YOLOv8n) while improving the project mAP$_{50{:}90}$
+metric from $83.7\%$ to $84.2\%$ and sustaining $140.8$~FPS on a
+single GPU. The detector is integrated with an acoustic-visual
+cough-analysis branch and an analytic-hierarchy-process layer that
+combines eight behavior, acoustic, and temperature indicators into a
+per-pig health index. We implement the farm / edge / web prototype and
+report detector experiments on a curated $25$-video, $500$-frame
+pig-house dataset.
 \end{abstract}

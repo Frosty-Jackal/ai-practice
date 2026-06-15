@@ -1,4 +1,4 @@
-%%%%%%%% ICML 2025 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+%%%%%%%% ICML 2025 LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
 % Main file — all content has been split into modular .tex files.
 
 \documentclass{article}
@@ -13,6 +13,7 @@
 \usepackage{algorithmic}
 \usepackage{multirow}
 \usepackage{url}
+\usepackage[section]{placeins}
 
 % hyperref makes hyperlinks in the resulting PDF.
 % If your build breaks (sometimes temporarily if a hyperlink spans a page)
@@ -53,20 +54,18 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-% Todonotes is useful during development; simply uncomment the next line
-%    and comment out the line below the next line to turn off comments
-%\usepackage[disable,textsize=tiny]{todonotes}
-\usepackage[textsize=tiny]{todonotes}
+% Todonotes are disabled for the submission build.
+\usepackage[disable,textsize=tiny]{todonotes}
 
 
 % The \icmltitle you define below is probably too long as a header.
 % Therefore, a short form for the running title is supplied here:
-\icmltitlerunning{IPF: Intelligent Pig Farm}
+\icmltitlerunning{IPF: Contactless Pig Health Monitoring}
 
 \begin{document}
 
 \twocolumn[
-\icmltitle{IPF: Intelligent Pig Farm -- Pig Health Monitoring in Complex Environments}
+\icmltitle{IPF: A Contactless Multimodal Framework for Pig Health Monitoring in Complex Farm Environments}
 
 % It is OKAY to include author information, even for blind
 % submissions: the style file will automatically remove it for you
@@ -128,6 +127,7 @@
 \input{05_experiments.tex}
 \input{06_conclusion.tex}
 \input{07_backmatter.tex}
+\FloatBarrier
 
 % =====================================================================
 % Bibliography
