@@ -7,8 +7,8 @@
 \subsection{Three-Layer Architecture}
 \label{sec:three_layer}
 
-IPF is organized as three loosely coupled layers, visualized in the
-left panel of Figure~\ref{fig:system_arch}.
+IPF is organized as three loosely coupled layers, visualized in
+Figure~\ref{fig:architecture}.
 
 \textbf{Farm layer.}
 Each pig pen is equipped with an RGB camera ($1080$p, $25$~FPS), a
@@ -30,20 +30,19 @@ charts, and the aggregate AHP health index. Operators can drill down
 from an anomaly alert -- for example, a sudden cough spike -- into
 the underlying video clip and audio segment.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
   \centering
-  \includegraphics[width=\textwidth]{system_arch.png}
-  \caption{Left: three-layer IPF deployment with farm sensors, edge
-  processing, and user terminal. Right: per-pig data pipeline that
-  feeds the AHP health evaluation. Adapted from the project
+  \includegraphics[width=\columnwidth]{architecture.png}
+  \caption{Three-layer IPF deployment with farm sensors, edge
+  processing, and user terminal. Adapted from the project
   presentation deck.}
-  \label{fig:system_arch}
-\end{figure*}
+  \label{fig:architecture}
+\end{figure}
 
 \subsection{Per-Pig Data Streams}
 \label{sec:pipeline}
 
-The right panel of Figure~\ref{fig:system_arch} shows the per-pig
+Figure~\ref{fig:data_pipeline} shows the per-pig
 processing chain. Incoming video frames are passed to DACN-YOLO,
 which emits a list of bounding boxes that are paired with persistent
 track IDs by a SORT-style tracker. For each track we maintain three
@@ -64,6 +63,15 @@ time series.
 visual crops of pigs that intersect the audio cone, yielding the
 joint feature vector consumed by the cough classifier
 (Section~\ref{sec:cough}).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{data-precess.png}
+  \caption{Per-pig data pipeline that ingests video, audio, and
+  infrared streams and feeds the AHP health evaluation. Adapted
+  from the project presentation deck.}
+  \label{fig:data_pipeline}
+\end{figure}
 
 \subsection{Dashboard Prototype}
 \label{sec:deployment}
