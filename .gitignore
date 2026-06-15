@@ -17,6 +17,9 @@
 # Built PDFs (uncomment if you want to ignore PDFs)
 # *.pdf
 
+# Reference papers
+*.pdf
+
 # Editor backups
 *.swp
 *.swo
