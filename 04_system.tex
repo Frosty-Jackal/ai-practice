@@ -1,0 +1,90 @@
+% ============================================================
+% Section 4: System Architecture
+% ============================================================
+\section{System Architecture}
+\label{sec:system}
+
+\subsection{Three-Layer Deployment}
+\label{sec:three_layer}
+
+IPF is deployed as three loosely coupled layers, visualized in the
+left panel of Figure~\ref{fig:system_arch}.
+
+\textbf{Farm layer.}
+Each pig pen is equipped with an RGB camera ($1080$p, $25$~FPS), a
+directional condenser microphone, and a non-contact infrared
+thermometer mounted on the \texttt{channel} bracket. The microphone
+feeds the cough detection branch and the thermometer is queried only
+when DACN-YOLO confirms that a pig has entered the bracket's
+measurement zone, which keeps the per-pen sensor stack low cost.
+
+\textbf{Edge / cloud layer.}
+A single edge node per house ingests audio and video over WebRTC and
+the thermometer reading over a WebSocket. The node runs DACN-YOLO at
+the native $25$~FPS, materializes per-pig trajectories, and pushes
+both raw clips and aggregated indicators to a cloud database for
+long-horizon analysis.
+
+\textbf{User terminal.}
+A browser dashboard renders per-pen detections, per-pig behavior
+charts, and the aggregate AHP health index. Operators can drill down
+from an anomaly alert -- for example, a sudden cough spike -- into
+the underlying video clip and audio segment.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{system_arch.png}
+  \caption{Left: three-layer IPF deployment with farm sensors, edge
+  processing, and user terminal. Right: per-pig data pipeline that
+  feeds the AHP health evaluation. Adapted from the project
+  presentation deck.}
+  \label{fig:system_arch}
+\end{figure*}
+
+\subsection{Per-Pig Data Pipeline}
+\label{sec:pipeline}
+
+The right panel of Figure~\ref{fig:system_arch} shows the per-pig
+processing chain. Incoming video frames are passed to DACN-YOLO,
+which emits a list of bounding boxes paired with persistent identity
+tokens via a SORT-style tracker. For each token we maintain three
+parallel streams.
+
+\emph{Behavior stream.} The bounding box trajectory is mapped to the
+floor plane by a homography that uses the \texttt{channel} bracket
+as a known fiducial. A low-pass filter and a running summer
+distinguish feeding, moving, and resting states; the same module
+also fires the \emph{enter-thermometer-zone} event that triggers the
+infrared probe.
+
+\emph{Temperature stream.} The infrared reading is associated with
+the identity token that triggered it and stored as a per-pig
+time series.
+
+\emph{Acoustic stream.} Microphone windows are paired with the
+visual crops of pigs that intersect the audio cone, yielding the
+joint feature vector consumed by the cough classifier
+(Section~\ref{sec:cough}).
+
+\subsection{Prototype Deployment}
+\label{sec:deployment}
+
+We instantiated the full IPF stack on a prototype rig at Sichuan
+University to validate the per-pig pipeline end to end.
+Figure~\ref{fig:app_demo} captures a snapshot in which nine pigs are
+tracked simultaneously with detection confidences in the
+$0.88{-}0.96$ range; the bottom half of the page shows six per-pig
+behavior curves over the preceding hour. The rig combines a single
+edge node and a browser dashboard, both running on commodity
+hardware, and is used internally for ablation studies; a publicly
+hosted version is left for future work.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{app_demo.png}
+  \caption{IPF web dashboard. Top: live video stream with nine
+  detected pigs and one \texttt{channel} bracket. Bottom: per-pig
+  behavior plots (activity, lying duration, feeding-area dwell
+  time, body temperature) updated in real time.}
+  \label{fig:app_demo}
+\end{figure}

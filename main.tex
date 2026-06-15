@@ -6,8 +6,13 @@
 % Recommended, but optional, packages for figures and better typesetting:
 \usepackage{microtype}
 \usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage{subfigure}
 \usepackage{booktabs} % for professional tables
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{multirow}
+\usepackage{url}
 
 % hyperref makes hyperlinks in the resulting PDF.
 % If your build breaks (sometimes temporarily if a hyperlink spans a page)
@@ -17,7 +22,7 @@
 
 
 % Attempt to make hyperref and algorithmic work together better:
-\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\providecommand{\theHalgorithm}{\arabic{algorithm}}
 
 % Use the following line for the initial blind version submitted for review:
 % \usepackage{icml2025}
@@ -56,12 +61,12 @@
 
 % The \icmltitle you define below is probably too long as a header.
 % Therefore, a short form for the running title is supplied here:
-\icmltitlerunning{Submission and Formatting Instructions for ICML 2025}
+\icmltitlerunning{IPF: Intelligent Pig Farm}
 
 \begin{document}
 
 \twocolumn[
-\icmltitle{IPF:Intelligant Pig Farm(Artificial Intelligence Practice 2026)}
+\icmltitle{IPF: Intelligent Pig Farm -- Pig Health Monitoring in Complex Environments}
 
 % It is OKAY to include author information, even for blind
 % submissions: the style file will automatically remove it for you
@@ -90,13 +95,12 @@
 \icmlaffiliation{yyy}{Department of Computer Science, Sichuan University, Chengdu, China}
 
 \icmlcorrespondingauthor{Xuefeng Zhang}{xuefeng.zhang@stu.scu.edu.cn}
-\icmlcorrespondingauthor{Qiyou Wu}{2023141460013@stu.scu.edu.cn}
-\icmlcorrespondingauthor{Rui Hou}{hourui@stu.scu.edu.cn}
+\icmlcorrespondingauthor{Junjie Hu}{junjie.hu@stu.scu.edu.cn}
 
 % You may provide any keywords that you
 % find helpful for describing your paper; these are used to populate
 % the "keywords" metadata in the PDF but will not be shown in the document
-\icmlkeywords{Machine Learning, ICML}
+\icmlkeywords{Precision livestock farming, Pig identification, Behavior recognition, Lightweight object detection, Multimodal health assessment}
 
 \vskip 0.3in
 ]
@@ -117,14 +121,17 @@
 % =====================================================================
 
 \input{00_abstract.tex}
-\input{01_electronic_submission.tex}
-\input{02_format_of_paper.tex}
-\input{03_backmatter.tex}
+\input{01_introduction.tex}
+\input{02_related_work.tex}
+\input{03_method.tex}
+\input{04_system.tex}
+\input{05_experiments.tex}
+\input{06_conclusion.tex}
+\input{07_backmatter.tex}
 
 % =====================================================================
 % Bibliography
 % =====================================================================
-\nocite{langley00}
 \bibliography{example_paper}
 \bibliographystyle{icml2025}
 

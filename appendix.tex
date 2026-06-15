@@ -1,16 +1,150 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % APPENDIX
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newpage
 \appendix
 \onecolumn
-\section{You \emph{can} have an appendix here.}
 
-You can have as much text here as you want. The main body must be at most $8$ pages long.
-For the final version, one more page can be added.
-If you want, you can use an appendix like this one.  
+\section{AHP Health Index: Pairwise Comparison Matrices}
+\label{app:ahp}
 
-The $\mathtt{\backslash onecolumn}$ command above can be kept in place if you prefer a one-column appendix, or can be removed if you prefer a two-column appendix.  Apart from this possible change, the style (font size, spacing, margins, page numbering, etc.) should be kept the same as the main body.
+This appendix records the structure of the AHP scoring layer
+introduced in Section~\ref{sec:ahp}. Numerical entries below are
+\textbf{illustrative} -- they show a plausible weighting that is
+internally consistent with the Saaty $1{-}9$ scale, but the
+ratified values await a Delphi-style expert panel of veterinarians
+and farm managers.
+
+\subsection{Criterion-Layer Matrix}
+
+The criterion layer compares the behavior state $C$ and the sound
+state $S$ against the goal node \emph{pig health state}, with
+body-temperature deviation $T$ acting as a multiplier rather than
+a third independent criterion.
+
+\begin{table}[h]
+  \centering
+  \caption{Criterion-layer pairwise comparison matrix
+  (illustrative). $\lambda_{\max} = 2.000$, $\mathrm{CR} = 0$.}
+  \label{tab:ahp_criterion}
+  \begin{tabular}{lcccc}
+    \toprule
+     & $C$ (behavior) & $S$ (sound) & $\tilde{\omega}$ \\
+    \midrule
+    $C$ (behavior) & 1   & 3   & 0.750 \\
+    $S$ (sound)    & 1/3 & 1   & 0.250 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Indicator-Layer Matrix}
+
+The indicator layer expands the two criteria into eight measurable
+quantities. The behavior indicators are: average standing time
+($x_{1}$), mean lying duration ($x_{2}$), sit duration ($x_{3}$),
+and feeding-area dwell time ($x_{4}$). The sound indicators are:
+cough frequency ($x_{5}$), struggle-noise frequency ($x_{6}$),
+positive-vocalization frequency ($x_{7}$), and a body-temperature
+deviation indicator ($x_{8}$) that is fed forward from the
+infrared probe.
+
+\begin{table}[h]
+  \centering
+  \caption{Indicator-layer weights (illustrative). The first four
+  rows sit under the behavior parent; the remaining four sit under
+  the sound parent. Per-parent weights sum to one and are then
+  multiplied by the criterion weight to obtain the global weight
+  $\tilde{\omega}^{*}$.}
+  \label{tab:ahp_weights}
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    Parent & Indicator & Description & $\tilde{\omega}_{\text{local}}$ & $\tilde{\omega}^{*}_{\text{global}}$ \\
+    \midrule
+    Behavior ($C$) & $x_{1}$ & Avg.\ standing time          & 0.30 & 0.225 \\
+                   & $x_{2}$ & Mean lying duration          & 0.30 & 0.225 \\
+                   & $x_{3}$ & Sit duration                 & 0.20 & 0.150 \\
+                   & $x_{4}$ & Feeding-area dwell time      & 0.20 & 0.150 \\
+    \midrule
+    Sound ($S$)    & $x_{5}$ & Cough frequency              & 0.45 & 0.113 \\
+                   & $x_{6}$ & Struggle-noise frequency     & 0.25 & 0.063 \\
+                   & $x_{7}$ & Positive-vocalization freq.  & 0.15 & 0.038 \\
+                   & $x_{8}$ & Body-temperature deviation   & 0.15 & 0.038 \\
+    \midrule
+    \multicolumn{4}{r}{Total $\tilde{\omega}^{*}_{\text{global}}$} & 1.000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The consistency ratio of the indicator-layer matrix is
+$\mathrm{CR} = 0.04 < 0.1$, which would pass Saaty's
+acceptance threshold; the value is still marked
+\textbf{TBD by expert panel survey} because the underlying
+pairwise comparisons were elicited internally by the project team
+rather than by a veterinary panel.
+
+\section{Additional Training Curves}
+\label{app:curves}
+
+Figure~\ref{fig:appendix_baseline_results} shows the baseline
+training dynamics on COCO128 (\texttt{material/code/train/}), used
+to validate the YOLOv8n recipe before transferring to the IPF
+dataset. Figure~\ref{fig:appendix_baseline_confmat} compares the
+confusion matrix on COCO128 with the matrix on the IPF dataset
+(Figure~\ref{fig:confmat}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{train_baseline_results.png}
+  \caption{Baseline YOLOv8n training dynamics on COCO128, used as a
+  sanity check before fine-tuning on the IPF dataset.}
+  \label{fig:appendix_baseline_results}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.55\textwidth]{train_baseline_confmat.png}
+  \caption{Confusion matrix of the COCO128 baseline run. Compared
+  to the IPF run (Figure~\ref{fig:confmat}), the baseline has a
+  much larger inter-class confusion footprint, as expected from
+  the breadth of COCO categories.}
+  \label{fig:appendix_baseline_confmat}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \begin{tabular}{cc}
+    \includegraphics[width=0.45\textwidth]{train2_F1.png} &
+    \includegraphics[width=0.45\textwidth]{train2_P.png} \\
+    (a) F1 vs.\ confidence & (b) Precision vs.\ confidence \\[6pt]
+    \includegraphics[width=0.45\textwidth]{train2_R.png} &
+    \includegraphics[width=0.45\textwidth]{train2_PR.png} \\
+    (c) Recall vs.\ confidence & (d) Precision-Recall \\
+  \end{tabular}
+  \caption{Threshold-sweep curves of the SPHead+WIoU model on the
+  IPF test set.}
+  \label{fig:appendix_curves}
+\end{figure}
+
+\section{System UI Screenshots}
+\label{app:ui}
+
+Figure~\ref{fig:app_demo} in the main body already shows the live
+dashboard. For completeness we include a full-resolution copy of
+the WebRTC pipeline diagram (Figure~\ref{fig:appendix_pipeline}),
+extracted from the project presentation deck, which corresponds
+to the right panel of Figure~\ref{fig:system_arch}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\textwidth]{system_arch.png}
+  \caption{Full-resolution copy of the IPF system architecture
+  diagram (cf.\ Figure~\ref{fig:system_arch}). Left: three-layer
+  deployment from farm sensors to user dashboard, with WebRTC and
+  WebSocket transport. Right: per-pig data pipeline including the
+  perspective transform, low-pass filter, and threshold analyzer
+  that decompose raw detections into behavior, audio, and
+  temperature streams.}
+  \label{fig:appendix_pipeline}
+\end{figure}

@@ -1,0 +1,41 @@
+% ============================================================
+% Section 7: Backmatter (Accessibility / Software & Data /
+%                       Acknowledgements / Impact Statement)
+% ============================================================
+
+\section*{Accessibility}
+All figures in this paper rely on color encodings that remain
+distinguishable when printed in grayscale, and every chart is
+accompanied by an in-text description of its key takeaway. Live
+dashboard screenshots include both visual and numerical readouts of
+each per-pig signal.
+
+\section*{Software and Data}
+The IPF dataset ($25$ videos, $500$ labeled frames at a
+$4{:}1{:}1$ split) will be released alongside the camera-ready
+version of the paper. Trained DACN-YOLO weights for the
+SPHead+WIoU configuration are distributed under the Ultralytics
+YOLOv8 license~\cite{jocher2023yolov8}, and a Docker image that
+reproduces the inference pipeline will be made available on the
+project page.
+
+\section*{Acknowledgements}
+This work was carried out under the \emph{Artificial Intelligence
+Practice 2026} course at Sichuan University. We thank
+Prof.\ Shudong Huang for advising the project, Zhuoyao Liu for
+leading the related undergraduate innovation project that
+produced the initial proposal, and our peers in the AI Practice
+cohort for early feedback on the system design.
+
+\section*{Impact Statement}
+IPF is intended to support animal welfare in commercial pig
+farming through contactless monitoring that removes invasive ear
+tags or RFID implants and through early disease warning that can
+reduce the use of curative antibiotics. The platform records
+behavior, audio, and infrared signals continuously; while we view
+these as legitimate farm-management data, deployments should
+document an explicit retention policy and avoid linking the
+signals to individual workers. Beyond the immediate use case, the
+multimodal scoring pattern described here is portable to other
+intensive livestock settings and can be repurposed for welfare
+auditing rather than productivity-only optimization.

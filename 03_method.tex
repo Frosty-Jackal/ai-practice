@@ -1,0 +1,174 @@
+% ============================================================
+% Section 3: Method
+% ============================================================
+\section{Method}
+\label{sec:method}
+
+IPF integrates four technical contributions on top of a vision backbone:
+(i) DACN-YOLO, a detector tailored for occluded multi-pig scenes;
+(ii) SPHead and FLConv lightweight blocks that compress DACN-YOLO for edge
+deployment; (iii) an acoustic-visual cough detection pipeline that fuses
+spectral audio features with synchronized image crops; and (iv) an
+AHP-based multimodal scoring layer that aggregates behavior, sound, and
+physiological signals into a single health index.
+
+\subsection{DACN-YOLO Detector}
+\label{sec:dacnyolo}
+
+We adopt YOLOv8n~\cite{jocher2023yolov8} as the baseline detector and
+introduce three changes that target the failure modes observed in
+commercial pig houses: heavy mutual occlusion between adjacent pigs,
+non-rigid deformations as pigs lie down or feed, and uneven artificial
+lighting. The resulting model is denoted DACN-YOLO.
+
+\paragraph{Deformable C2f bottleneck.}
+The C2f bottleneck of YOLOv8 stacks two $3{\times}3$ convolutions with
+identity shortcuts. We replace the second convolution in each bottleneck
+with a deformable convolution v2 layer~\cite{dai2017deformable}, in which
+both the sampling offsets and the modulation scalars are predicted from
+the input feature. Adaptive sampling locations allow the receptive field
+to follow a partially occluded pig contour rather than blending its
+features with neighbors.
+
+\paragraph{Channel prior convolutional attention (CPCA).}
+On top of the deformable bottleneck we add a CPCA
+module~\cite{huang2023cpca}. CPCA factorizes self-attention into a
+channel branch -- where channel responses are reweighted by a small
+$1{\times}1$ MLP fed with global pooled statistics -- and a spatial
+branch -- where a depthwise multi-scale convolution refines spatial
+saliency. The two branches share the same channel prior, so the spatial
+weights focus on regions belonging to channels that already carry useful
+pig-related semantics.
+
+\paragraph{Wise-IoU loss.}
+YOLOv8 by default regresses bounding boxes with the Complete IoU
+loss~\cite{zheng2020distance}:
+\begin{equation}
+  \mathcal{L}_{\mathrm{CIoU}}(b,\hat{b}) = 1 - \mathrm{IoU}(b,\hat{b})
+   + \frac{\rho^{2}(b,\hat{b})}{c^{2}} + \alpha\,v(b,\hat{b}),
+  \label{eq:ciou}
+\end{equation}
+where $\rho(\cdot)$ is the Euclidean distance between box centers, $c$
+is the diagonal of the smallest enclosing box, and $v$ penalizes
+aspect-ratio mismatch.
+
+CIoU treats every prediction equally and is therefore dominated by
+easy, well-separated pigs. We adopt the Wise-IoU
+loss~\cite{tong2023wiou}, which introduces a dynamic non-monotonic
+focusing factor $r_{i}$ and a Gaussian-style distance weight $w_{i}$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{WIoU}} = \frac{\sum_{i} w_{i}\,r_{i}\,
+   \mathcal{L}_{\mathrm{IoU},i}(b,\hat{b})}{\sum_{i} w_{i}}.
+  \label{eq:wiou}
+\end{equation}
+The weight $w_{i} = \exp\!\bigl((x_i - x_{gt})^{2} + (y_i - y_{gt})^{2}\bigr)/(W_g^{2} + H_g^{2})$
+amplifies the gradient of partially occluded boxes whose center is close
+to the ground truth but whose IoU is low, which is exactly the regime
+that dominates real-world pig pens.
+
+\subsection{SPHead and FLConv Lightweight Design}
+\label{sec:lightweight}
+
+DACN-YOLO retains the FLOPs of YOLOv8n. For deployment on edge devices
+attached to a single pig house we further compress it with two custom
+blocks.
+
+\paragraph{Single-path shared head (SPHead).}
+Standard YOLO heads run three separate convolutional branches at strides
+$8$, $16$, and $32$, each consisting of two $3{\times}3$ convolutions
+plus a classification and a regression $1{\times}1$ output. We share the
+two intermediate convolutions across all three scales and only keep the
+output convolutions specific to each branch, inspired by the shared-head
+design used in TPH-YOLOv5~\cite{zhu2021tph}. The shared block is
+broadcast at evaluation time, so the total head computation drops from
+$3.64$ to $1.37$~GFLOPs ($-62\%$) without a measurable accuracy loss in
+our experiments (Section~\ref{sec:experiments}).
+
+\paragraph{Factorized lightweight convolution (FLConv).}
+FLConv replaces the standard $3{\times}3$ convolution inside the
+detection head with a depthwise separable
+convolution~\cite{howard2017mobilenets} fanned out across four parallel
+dilation rates $\{1,2,3,5\}$ (inspired by compound-scaling
+strategies~\cite{tan2019efficientnet}). Each branch contributes the same
+output channel count divided by four; the branches are concatenated and
+projected back through a $1{\times}1$ convolution. This preserves a
+multi-scale receptive field while halving the per-pixel multiply
+operations of the original head.
+
+The full DACN-YOLO + SPHead + FLConv variant is the one we ablate in
+Table~\ref{tab:main_comparison}.
+
+\subsection{Acoustic-Visual Cough Detection}
+\label{sec:cough}
+
+Coughing is the first visible symptom of porcine reproductive and
+respiratory syndrome (PRRS) and of African swine fever (ASF) outbreaks.
+We detect coughing events with a two-branch pipeline that runs in
+parallel with the visual detector.
+
+\paragraph{Audio branch.}
+A directional microphone in each pen captures a continuous mono signal
+sampled at $44.1$~kHz. We slide a $1$~s window with a $50\%$ overlap and
+extract two feature maps from each frame:
+(i) a Mel-cepstral feature fusion (MCFF) descriptor built from the
+mean, standard deviation, and first-order delta of $40$ Mel-frequency
+cepstral coefficients~\cite{davis1980mfcc}; and
+(ii) a constant-Q transform~\cite{brown1991cqt} spectrogram followed by
+a histogram of oriented gradients~\cite{dalal2005hog} that captures the
+characteristic harmonic ridges of a pig cough.
+
+\paragraph{Visual branch.}
+For each candidate audio window we crop the detected pigs that intersect
+the audio cone of the microphone and extract their last $8$ frames as a
+short clip. A spatial-pooled CNN encoder produces a $128$-dimensional
+visual embedding per pig, conditioned on its tracking ID returned by
+DACN-YOLO.
+
+\paragraph{Fusion and classification.}
+The MCFF, CQT-HOG, and visual embeddings are concatenated and passed
+through three feature-selection stages: Pearson correlation coefficient
+filtering, random-forest recursive feature
+elimination~\cite{breiman2001randomforest}, and PCA dimensionality
+reduction. We benchmark a support vector machine~\cite{cortes1995svm},
+$k$-nearest neighbors, and a random forest classifier on the resulting
+representation. Section~\ref{sec:future} documents why end-to-end
+empirical numbers are deferred to future work.
+
+\subsection{AHP-Based Health Evaluation}
+\label{sec:ahp}
+
+The detector, the cough classifier, and an infrared thermometer produce
+streams of heterogeneous indicators. We aggregate them with an analytic
+hierarchy process (AHP)~\cite{saaty1980ahp} laid out in three levels.
+
+\textbf{Goal layer:} a single scalar \emph{pig health state} per
+animal.\\
+\textbf{Criterion layer:} (1) behavior state $C$ and (2) sound state $S$,
+modulated by the body-temperature reading.\\
+\textbf{Indicator layer:} eight per-pig measurements -- average
+standing time, mean lying duration, sit duration, feeding-area dwell
+time, cough frequency, struggle-noise frequency, vocalization
+frequency, and a body-temperature deviation indicator.
+
+For each parent node we elicit a Saaty pairwise comparison matrix
+$A = (a_{ij})$ on the $1{-}9$ scale~\cite{saaty1980ahp} and compute the
+indicator weights as
+\begin{equation}
+  \omega_{i} = \frac{\sum_{j=1}^{n} a_{ij}}{\sum_{i=1}^{n}\sum_{j=1}^{n} a_{ij}},
+  \label{eq:ahp_weight}
+\end{equation}
+followed by a geometric-mean refinement
+$\tilde{\omega}_{i} = \bigl(\prod_{j=1}^{n} a_{ij}\bigr)^{1/n}$
+normalized so that $\sum_{i} \tilde{\omega}_{i} = 1$. The consistency
+ratio is computed from the maximum eigenvalue of $A$ and accepted when
+$\mathrm{CR} < 0.1$.
+
+The final health index of pig $p$ at time $t$ is
+\begin{equation}
+  H_{p}(t) = \sum_{k} \tilde{\omega}_{k}\,\mathrm{norm}\!\bigl(x_{k,p}(t)\bigr),
+\end{equation}
+where $x_{k,p}$ is the $k$-th indicator and $\mathrm{norm}(\cdot)$
+linearly rescales each indicator into $[0,1]$ with breed-specific
+clip points. Concrete numerical weights are summarized in
+Appendix~\ref{app:ahp} as illustrative values awaiting an expert panel
+survey.

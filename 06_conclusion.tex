@@ -1,0 +1,50 @@
+% ============================================================
+% Section 6: Conclusion and Future Work
+% ============================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We presented IPF, a contactless multimodal platform for pig health
+monitoring in complex farming environments. The core detector
+DACN-YOLO combines deformable convolutions, channel prior attention,
+and a Wise-IoU regression loss, and is compressed by SPHead and
+FLConv into a $5.5$~GFLOPs, $2.62$~M parameter model that
+\emph{simultaneously} surpasses the YOLOv8n baseline by $+0.5$
+mAP$_{50{:}95}$ percentage points while running at over
+$140$~FPS on a single consumer GPU. On top of the detector we
+described an acoustic-visual cough pipeline and an AHP-based
+multimodal health-evaluation layer, all wired together by a
+three-layer system validated on an in-house prototype rig.
+
+\subsection{Future Work}
+\label{sec:future}
+
+Several limitations of the current prototype frame our next steps.
+
+\textbf{Empirical validation of the acoustic-visual branch.}
+The architecture in Section~\ref{sec:cough} is implemented but the
+on-farm dataset of labeled cough events is still being collected;
+end-to-end accuracy numbers will be reported in a follow-up.
+
+\textbf{Expert-elicited AHP weights.}
+Table~\ref{tab:ahp_weights} in Appendix~\ref{app:ahp} lists
+illustrative weights only. A formal Delphi-style expert panel of
+veterinarians and farm managers is scheduled to derive ratified
+pairwise comparison matrices.
+
+\textbf{Dataset growth.}
+The current $500$-image, $25$-video corpus over-represents two
+specific houses in Sichuan. Expanding it across multiple breeds,
+seasons, and stocking densities is necessary before the model can
+be claimed as a general-purpose solution.
+
+\textbf{Edge deployment.}
+The reported FPS numbers come from a desktop GPU. Porting the
+SPHead+FLConv variant to an NVIDIA Jetson Orin Nano and to
+Rockchip RK3588 NPUs, including INT8 quantization-aware training,
+is on the roadmap.
+
+\textbf{Additional modalities.}
+Thermal imaging and tail-position estimation are natural next
+inputs into the AHP layer and would directly increase coverage of
+the indicator space defined in Section~\ref{sec:ahp}.

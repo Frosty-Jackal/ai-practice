@@ -1,0 +1,66 @@
+% ============================================================
+% Section 2: Related Work
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Computer-Vision-Based Pig Identification}
+\label{sec:related_id}
+
+Early CV-based identification approaches relied on hand-crafted color
+or shape templates and were fragile under varying illumination. The
+arrival of deep convolutional networks enabled
+ResNet- and Faster~R-CNN-style baselines~\cite{ren2015faster} that
+treat pig recognition as a generic object detection problem. Hao
+\emph{et al.}\ proposed a siamese-network face
+recognizer~\cite{hao2021siamese} that achieved high accuracy on
+small holdings but degraded once the herd exceeded a few dozen
+animals. C-FRPD~\cite{xiao2022cfrpd} extends this line with a
+coarse-to-fine, real-time detector that explicitly addresses the
+occlusion patterns of intensive farms. Compared to these works,
+DACN-YOLO targets the same regime but adds a multi-modal scoring
+back-end that propagates the identification quality into the
+downstream health index.
+
+\subsection{Pig Behavior Recognition}
+\label{sec:related_behavior}
+
+Classical pipelines for behavior recognition often combine a
+hand-crafted tracker with a shallow classifier. Xie
+\emph{et al.}~\cite{xie2020svmpigbehavior} used an SVM over silhouette
+and motion descriptors to discriminate feeding, drinking, and lying;
+Zhou \emph{et al.}~\cite{zhou2018camshiftpig} fused CamShift with a
+Kalman filter to track group behavior in real time. More recent work
+moves to instance segmentation: a Mask~R-CNN~\cite{he2017maskrcnn}
+backbone yields per-pig masks that can be paired with simple
+histogram-based classifiers for posture analysis.
+
+\subsection{Disease and Physiological Monitoring}
+\label{sec:related_health}
+
+Disease-focused systems span three modalities. Wearable inertial
+sensors~\cite{gao2021wearablepig} measure activity and gait but
+require an animal-contact installation. Vision-based respiration
+measurement~\cite{jorquerachavez2019respiration} extracts breathing
+rate from chest motion in RGB video, providing a non-contact
+alternative whose accuracy is sensitive to occlusion. Body-condition
+scoring from $3$D point clouds~\cite{tang20193dpig} offers a global
+nutritional indicator but is expensive to deploy. IPF reuses the
+non-contact philosophy of the latter two while complementing them
+with audio cough detection.
+
+\subsection{Lightweight Detection and Multimodal Fusion}
+\label{sec:related_light}
+
+Resource-constrained edge deployment has motivated a long line of
+research on lightweight backbones, starting from depthwise separable
+convolutions~\cite{howard2017mobilenets} and compound scaling
+recipes~\cite{tan2019efficientnet}. Heads have received less attention
+than backbones; the shared-head design used in
+TPH-YOLOv5~\cite{zhu2021tph} inspired our SPHead. On the loss side,
+Distance-IoU~\cite{zheng2020distance} and the more recent Wise-IoU
+formulation~\cite{tong2023wiou} have replaced vanilla IoU as the
+default regression target for cluttered scenes. AHP-based aggregation
+of heterogeneous health indicators is well established outside
+agriculture~\cite{saaty1980ahp}; to our knowledge IPF is among the
+first systems to apply it on top of a real-time pig detector.

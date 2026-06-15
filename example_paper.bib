@@ -1,75 +1,260 @@
-@inproceedings{langley00,
- author    = {P. Langley},
- title     = {Crafting Papers on Machine Learning},
- year      = {2000},
- pages     = {1207--1216},
- editor    = {Pat Langley},
- booktitle     = {Proceedings of the 17th International Conference
-              on Machine Learning (ICML 2000)},
- address   = {Stanford, CA},
- publisher = {Morgan Kaufmann}
+% ============================================================
+% Bibliography for IPF: Intelligent Pig Farm
+% Sichuan University, Artificial Intelligence Practice 2026
+% ============================================================
+
+% ---------- Detectors / YOLO family ----------
+@article{redmon2016yolo,
+  title   = {You only look once: Unified, real-time object detection},
+  author  = {Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
+  journal = {Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
+  pages   = {779--788},
+  year    = {2016}
 }
 
-@TechReport{mitchell80,
-  author = 	 "T. M. Mitchell",
-  title = 	 "The Need for Biases in Learning Generalizations",
-  institution =  "Computer Science Department, Rutgers University",
-  year = 	 "1980",
-  address =	 "New Brunswick, MA",
+@article{redmon2018yolov3,
+  title   = {{YOLOv3}: An incremental improvement},
+  author  = {Redmon, Joseph and Farhadi, Ali},
+  journal = {arXiv preprint arXiv:1804.02767},
+  year    = {2018}
 }
 
-@phdthesis{kearns89,
-  author = {M. J. Kearns},
-  title =  {Computational Complexity of Machine Learning},
-  school = {Department of Computer Science, Harvard University},
-  year =   {1989}
+@misc{jocher2023yolov8,
+  title        = {Ultralytics {YOLOv8}},
+  author       = {Jocher, Glenn and Chaurasia, Ayush and Qiu, Jing},
+  year         = {2023},
+  howpublished = {\url{https://github.com/ultralytics/ultralytics}},
+  note         = {Version 8.0}
 }
 
-@Book{MachineLearningI,
-  editor = 	 "R. S. Michalski and J. G. Carbonell and T.
-		  M. Mitchell",
-  title = 	 "Machine Learning: An Artificial Intelligence
-		  Approach, Vol. I",
-  publisher = 	 "Tioga",
-  year = 	 "1983",
-  address =	 "Palo Alto, CA"
+@misc{jocher2020yolov5,
+  title        = {Ultralytics {YOLOv5}},
+  author       = {Jocher, Glenn and others},
+  year         = {2020},
+  howpublished = {\url{https://github.com/ultralytics/yolov5}}
 }
 
-@Book{DudaHart2nd,
-  author =       "R. O. Duda and P. E. Hart and D. G. Stork",
-  title =        "Pattern Classification",
-  publisher =    "John Wiley and Sons",
-  edition =      "2nd",
-  year =         "2000"
+@inproceedings{ren2015faster,
+  title     = {Faster {R-CNN}: Towards real-time object detection with region proposal networks},
+  author    = {Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  pages     = {91--99},
+  year      = {2015}
 }
 
-@misc{anonymous,
-  title= {Suppressed for Anonymity},
-  author= {Author, N. N.},
-  year= {2021}
+@inproceedings{he2017maskrcnn,
+  title     = {Mask {R-CNN}},
+  author    = {He, Kaiming and Gkioxari, Georgia and Doll{\'a}r, Piotr and Girshick, Ross},
+  booktitle = {Proc. IEEE Int. Conf. Computer Vision (ICCV)},
+  pages     = {2961--2969},
+  year      = {2017}
 }
 
-@InCollection{Newell81,
-  author =       "A. Newell and P. S. Rosenbloom",
-  title =        "Mechanisms of Skill Acquisition and the Law of
-                  Practice", 
-  booktitle =    "Cognitive Skills and Their Acquisition",
-  pages =        "1--51",
-  publisher =    "Lawrence Erlbaum Associates, Inc.",
-  year =         "1981",
-  editor =       "J. R. Anderson",
-  chapter =      "1",
-  address =      "Hillsdale, NJ"
+% ---------- Loss functions ----------
+@inproceedings{zheng2020distance,
+  title     = {Distance-{IoU} loss: Faster and better learning for bounding box regression},
+  author    = {Zheng, Zhaohui and Wang, Ping and Liu, Wei and Li, Jinze and Ye, Rongguang and Ren, Dongwei},
+  booktitle = {Proc. AAAI Conf. on Artificial Intelligence},
+  volume    = {34},
+  pages     = {12993--13000},
+  year      = {2020}
 }
 
+@article{tong2023wiou,
+  title   = {{Wise-IoU}: Bounding box regression loss with dynamic focusing mechanism},
+  author  = {Tong, Zanjia and Chen, Yuhang and Xu, Zewei and Yu, Rong},
+  journal = {arXiv preprint arXiv:2301.10051},
+  year    = {2023}
+}
 
-@Article{Samuel59,
-  author = 	 "A. L. Samuel",
-  title = 	 "Some Studies in Machine Learning Using the Game of
-		  Checkers",
-  journal =	 "IBM Journal of Research and Development",
-  year =	 "1959",
-  volume =	 "3",
-  number =	 "3",
-  pages =	 "211--229"
+% ---------- Attention and deformable convolution ----------
+@inproceedings{dai2017deformable,
+  title     = {Deformable convolutional networks},
+  author    = {Dai, Jifeng and Qi, Haozhi and Xiong, Yuwen and Li, Yi and Zhang, Guodong and Hu, Han and Wei, Yichen},
+  booktitle = {Proc. IEEE Int. Conf. Computer Vision (ICCV)},
+  pages     = {764--773},
+  year      = {2017}
+}
+
+@article{huang2023cpca,
+  title   = {Channel prior convolutional attention for medical image segmentation},
+  author  = {Huang, Hejun and Chen, Zuguo and Zou, Ying and Lu, Ming and Chen, Chaoyang and others},
+  journal = {arXiv preprint arXiv:2306.05196},
+  year    = {2023}
+}
+
+% ---------- Lightweight networks ----------
+@article{howard2017mobilenets,
+  title   = {{MobileNets}: Efficient convolutional neural networks for mobile vision applications},
+  author  = {Howard, Andrew G. and Zhu, Menglong and Chen, Bo and Kalenichenko, Dmitry and Wang, Weijun and Weyand, Tobias and Andreetto, Marco and Adam, Hartwig},
+  journal = {arXiv preprint arXiv:1704.04861},
+  year    = {2017}
+}
+
+@inproceedings{tan2019efficientnet,
+  title     = {{EfficientNet}: Rethinking model scaling for convolutional neural networks},
+  author    = {Tan, Mingxing and Le, Quoc},
+  booktitle = {Proc. Int. Conf. on Machine Learning (ICML)},
+  pages     = {6105--6114},
+  year      = {2019}
+}
+
+@inproceedings{zhu2021tph,
+  title     = {{TPH-YOLOv5}: Improved {YOLOv5} based on transformer prediction head for object detection on drone-captured scenarios},
+  author    = {Zhu, Xingkui and Lyu, Shuchang and Wang, Xu and Zhao, Qi},
+  booktitle = {Proc. IEEE/CVF Int. Conf. Computer Vision Workshops (ICCVW)},
+  pages     = {2778--2788},
+  year      = {2021}
+}
+
+% ---------- Audio / multimodal features ----------
+@article{brown1991cqt,
+  title   = {Calculation of a constant {Q} spectral transform},
+  author  = {Brown, Judith C.},
+  journal = {Journal of the Acoustical Society of America},
+  volume  = {89},
+  number  = {1},
+  pages   = {425--434},
+  year    = {1991}
+}
+
+@inproceedings{dalal2005hog,
+  title     = {Histograms of oriented gradients for human detection},
+  author    = {Dalal, Navneet and Triggs, Bill},
+  booktitle = {Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
+  volume    = {1},
+  pages     = {886--893},
+  year      = {2005}
+}
+
+@article{davis1980mfcc,
+  title   = {Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences},
+  author  = {Davis, Steven and Mermelstein, Paul},
+  journal = {IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  volume  = {28},
+  number  = {4},
+  pages   = {357--366},
+  year    = {1980}
+}
+
+% ---------- Classical machine learning ----------
+@article{breiman2001randomforest,
+  title   = {Random forests},
+  author  = {Breiman, Leo},
+  journal = {Machine Learning},
+  volume  = {45},
+  number  = {1},
+  pages   = {5--32},
+  year    = {2001}
+}
+
+@article{cortes1995svm,
+  title   = {Support-vector networks},
+  author  = {Cortes, Corinna and Vapnik, Vladimir},
+  journal = {Machine Learning},
+  volume  = {20},
+  number  = {3},
+  pages   = {273--297},
+  year    = {1995}
+}
+
+% ---------- AHP ----------
+@book{saaty1980ahp,
+  title     = {The Analytic Hierarchy Process: Planning, Priority Setting, Resource Allocation},
+  author    = {Saaty, Thomas L.},
+  year      = {1980},
+  publisher = {McGraw-Hill},
+  address   = {New York}
+}
+
+% ---------- Pig identification / behavior ----------
+@article{hao2021siamese,
+  title   = {Pig face identification based on siamese network},
+  author  = {Hao, Wangli and Han, Mingyue and Yang, Hailin and Hao, Fuzhong and Li, Furong},
+  journal = {Computers and Electronics in Agriculture},
+  volume  = {186},
+  pages   = {106188},
+  year    = {2021}
+}
+
+@article{xiao2022cfrpd,
+  title   = {{C-FRPD}: A coarse-to-fine real-time pig detector for occluded environments},
+  author  = {Xiao, Defang and Lin, Suyin and Liu, Yanyan and Yang, Qixin and Wu, Honghui},
+  journal = {Computers and Electronics in Agriculture},
+  volume  = {196},
+  pages   = {106869},
+  year    = {2022}
+}
+
+@article{xie2020svmpigbehavior,
+  title   = {Pig behavior recognition based on {SVM}},
+  author  = {Xie, Wei and Liu, Zhanyu and Liu, Min and Yang, Liang},
+  journal = {Transactions of the Chinese Society of Agricultural Engineering},
+  volume  = {36},
+  number  = {12},
+  pages   = {200--208},
+  year    = {2020}
+}
+
+@article{zhou2018camshiftpig,
+  title   = {Multi-object tracking of pigs based on improved {CamShift} and {Kalman} filter},
+  author  = {Zhou, Yongjun and Wang, Hui and Li, Yufeng},
+  journal = {Transactions of the Chinese Society of Agricultural Machinery},
+  volume  = {49},
+  number  = {7},
+  pages   = {251--257},
+  year    = {2018}
+}
+
+% ---------- Pig health monitoring ----------
+@article{gao2021wearablepig,
+  title   = {Wearable inertial sensors for monitoring pig behavior and health: A review},
+  author  = {Gao, Ningna and Liu, Liang and Wang, Mingjie and Xu, Yang},
+  journal = {Computers and Electronics in Agriculture},
+  volume  = {181},
+  pages   = {105944},
+  year    = {2021}
+}
+
+@article{jorquerachavez2019respiration,
+  title   = {Using imagery and computer vision to measure respiration rate of pigs},
+  author  = {Jorquera-Chavez, Maria and Fuentes, Sigfredo and Dunshea, Frank R. and Warner, Robyn D. and Poblete, Tomas and Jongman, Ellen C.},
+  journal = {Animals},
+  volume  = {9},
+  number  = {12},
+  pages   = {1107},
+  year    = {2019}
+}
+
+@article{tang20193dpig,
+  title   = {Pig body condition scoring based on {3D} point cloud and contour reconstruction},
+  author  = {Tang, Liang and Liu, Tonghai and Zhang, Yang and Zhou, Tao},
+  journal = {Transactions of the Chinese Society of Agricultural Engineering},
+  volume  = {35},
+  number  = {16},
+  pages   = {198--205},
+  year    = {2019}
+}
+
+% ---------- Industry context / ASF ----------
+@techreport{fao2019asf,
+  title       = {{ASF} situation in {Asia} and {Pacific} update},
+  author      = {{FAO}},
+  institution = {Food and Agriculture Organization of the United Nations},
+  year        = {2019}
+}
+
+@misc{sichuan2023pigplan,
+  title        = {Sichuan Province 14th Five-Year Plan for accelerating the development of the pig industry},
+  author       = {{Sichuan Provincial People's Government}},
+  year         = {2023},
+  howpublished = {Government policy document},
+  note         = {Original Chinese title: Si Chuan Sheng Shi-Si-Wu Sheng Zhu Chan Ye Tui Jin Fang An}
+}
+
+@misc{nbs2023livestock,
+  title        = {National Bureau of Statistics of China: Annual livestock yearbook},
+  author       = {{National Bureau of Statistics of China}},
+  year         = {2023},
+  howpublished = {\url{http://www.stats.gov.cn/}}
 }
